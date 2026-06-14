@@ -12,6 +12,8 @@ class AuthRepository(
 ) {
     suspend fun login(email: String, password: String): AuthResponseDto {
         val response = apiService.login(LoginDto(email = email, password = password))
+        require(!response.accessToken.isNullOrBlank()) { "Access token is missing" }
+        require(!response.refreshToken.isNullOrBlank()) { "Refresh token is missing" }
         tokenDataStore.saveTokens(response.accessToken, response.refreshToken)
         return response
     }

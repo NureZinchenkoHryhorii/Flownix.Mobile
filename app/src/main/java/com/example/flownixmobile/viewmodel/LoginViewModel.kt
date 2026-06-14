@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
+import java.io.IOException
 
 data class LoginUiState(
     val email: String = "",
@@ -47,14 +49,26 @@ class LoginViewModel(
                 _uiState.update {
                     it.copy(isLoading = false, isLoggedIn = true)
                 }
-            }.onFailure {
+            }.onFailure { throwable ->
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        errorMessage = "Не вдалося увійти. Перевірте дані та спробуйте ще раз"
+                        errorMessage = throwable.loginErrorMessage()
                     )
                 }
             }
+        }
+    }
+
+    private fun Throwable.loginErrorMessage(): String {
+        return when (this) {
+            is HttpException -> when (code()) {
+                400, 401 -> "Неправильна електронна пошта або пароль"
+                else -> "Не вдалося увійти. Спробуйте ще раз"
+            }
+            is IOException -> "Немає з'єднання з сервером. Перевірте інтернет"
+            is IllegalArgumentException -> "Сервер не повернув токени авторизації"
+            else -> "Не вдалося увійти. Перевірте дані та спробуйте ще раз"
         }
     }
 
