@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -44,11 +45,13 @@ fun HomeScreen(
                     text = "Завантаження...",
                     style = MaterialTheme.typography.bodyLarge
                 )
+
                 uiState.errorMessage != null -> Text(
                     text = uiState.errorMessage,
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyLarge
                 )
+
                 else -> {
                     WaterObjectsSection(waterObjects = uiState.waterObjects)
                     Spacer(modifier = Modifier.height(16.dp))
@@ -72,11 +75,38 @@ private fun WaterObjectsSection(waterObjects: List<WaterObjectDto>) {
             EmptyText()
         } else {
             waterObjects.forEach { waterObject ->
-                Text(
-                    text = waterObject.name ?: "Без назви",
-                    style = MaterialTheme.typography.bodyMedium
-                )
+                WaterObjectCard(waterObject = waterObject)
+                Spacer(modifier = Modifier.height(8.dp))
             }
+        }
+    }
+}
+
+@Composable
+private fun WaterObjectCard(waterObject: WaterObjectDto) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = waterObject.name ?: "Без назви",
+                style = MaterialTheme.typography.titleMedium
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = waterObjectTypeLabel(waterObject.type),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                text = waterObject.location ?: "Локацію не вказано",
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                text = "${waterObject.currentVolume} / ${waterObject.maxVolume}",
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Text(
+                text = if (waterObject.isActive) "Активний" else "Неактивний",
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
     }
 }
@@ -88,8 +118,29 @@ private fun PumpsSection(pumps: List<PumpDto>) {
             EmptyText()
         } else {
             pumps.forEach { pump ->
+                PumpCard(pump = pump)
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun PumpCard(pump: PumpDto) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = pump.name ?: "Без назви",
+                style = MaterialTheme.typography.titleMedium
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "Статус: ${pumpStatusLabel(pump.status)}",
+                style = MaterialTheme.typography.bodyMedium
+            )
+            pump.lastUpdated?.let { lastUpdated ->
                 Text(
-                    text = pump.name ?: "Без назви",
+                    text = "Останнє оновлення: $lastUpdated",
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
@@ -104,11 +155,44 @@ private fun AlertsSection(alerts: List<AlertDto>) {
             EmptyText()
         } else {
             alerts.forEach { alert ->
+                AlertCard(alert = alert)
+                Spacer(modifier = Modifier.height(8.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun AlertCard(alert: AlertDto) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = alert.message ?: alertTypeLabel(alert.type),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            alert.waterObjectName?.let { waterObjectName ->
                 Text(
-                    text = alert.message ?: "Без повідомлення",
+                    text = waterObjectName,
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
+            if (!alert.sensorType.isNullOrBlank() || !alert.sensorUnit.isNullOrBlank()) {
+                Text(
+                    text = listOfNotNull(alert.sensorType, alert.sensorUnit).joinToString(" "),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            alert.createdAt?.let { createdAt ->
+                Text(
+                    text = createdAt,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            Text(
+                text = if (alert.isRead) "Прочитане" else "Непрочитане",
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
     }
 }
@@ -134,4 +218,29 @@ private fun EmptyText() {
         text = "Поки немає даних",
         style = MaterialTheme.typography.bodyMedium
     )
+}
+
+private fun waterObjectTypeLabel(type: Int): String {
+    return when (type) {
+        0 -> "Басейн"
+        1 -> "Фонтан"
+        else -> "Невідомий тип"
+    }
+}
+
+private fun pumpStatusLabel(status: Int): String {
+    return when (status) {
+        0 -> "Вимкнено"
+        1 -> "Увімкнено"
+        2 -> "Помилка"
+        else -> "Невідомий статус"
+    }
+}
+
+private fun alertTypeLabel(type: Int): String {
+    return when (type) {
+        0 -> "Попередження"
+        1 -> "Критичне сповіщення"
+        else -> "Сповіщення"
+    }
 }
