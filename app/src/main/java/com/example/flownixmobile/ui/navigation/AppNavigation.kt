@@ -12,19 +12,23 @@ import androidx.navigation.compose.rememberNavController
 import com.example.flownixmobile.ui.screens.home.HomeScreen
 import com.example.flownixmobile.ui.screens.login.LoginScreen
 import com.example.flownixmobile.ui.screens.profile.ProfileScreen
+import com.example.flownixmobile.ui.screens.pumps.PumpsScreen
 import com.example.flownixmobile.viewmodel.HomeViewModel
 import com.example.flownixmobile.viewmodel.LoginViewModel
+import com.example.flownixmobile.viewmodel.PumpsViewModel
 
 object Routes {
     const val Login = "login"
     const val Home = "home"
     const val Profile = "profile"
+    const val Pumps = "pumps"
 }
 
 @Composable
 fun AppNavigation(
     loginViewModelFactory: LoginViewModel.Factory,
     homeViewModelFactory: HomeViewModel.Factory,
+    pumpsViewModelFactory: PumpsViewModel.Factory,
     navController: NavHostController = rememberNavController()
 ) {
     NavHost(
@@ -57,7 +61,20 @@ fun AppNavigation(
 
             HomeScreen(
                 uiState = uiState,
+                onPumpsClick = { navController.navigate(Routes.Pumps) },
                 onProfileClick = { navController.navigate(Routes.Profile) }
+            )
+        }
+
+        composable(Routes.Pumps) {
+            val pumpsViewModel: PumpsViewModel = viewModel(factory = pumpsViewModelFactory)
+            val uiState by pumpsViewModel.uiState.collectAsState()
+
+            PumpsScreen(
+                uiState = uiState,
+                onBackClick = { navController.popBackStack() },
+                onTurnOnClick = pumpsViewModel::turnPumpOn,
+                onTurnOffClick = pumpsViewModel::turnPumpOff
             )
         }
 

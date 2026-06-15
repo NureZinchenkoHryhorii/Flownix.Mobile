@@ -24,6 +24,7 @@ import com.example.flownixmobile.viewmodel.HomeUiState
 @Composable
 fun HomeScreen(
     uiState: HomeUiState,
+    onPumpsClick: () -> Unit,
     onProfileClick: () -> Unit
 ) {
     Scaffold { innerPadding ->
@@ -61,6 +62,10 @@ fun HomeScreen(
                 }
             }
             Spacer(modifier = Modifier.height(24.dp))
+            Button(onClick = onPumpsClick) {
+                Text("Насоси")
+            }
+            Spacer(modifier = Modifier.height(8.dp))
             Button(onClick = onProfileClick) {
                 Text("Профіль")
             }

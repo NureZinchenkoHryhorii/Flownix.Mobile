@@ -11,10 +11,12 @@ import com.example.flownixmobile.data.local.TokenDataStore
 import com.example.flownixmobile.data.remote.NetworkModule
 import com.example.flownixmobile.data.repository.AuthRepository
 import com.example.flownixmobile.data.repository.HomeRepository
+import com.example.flownixmobile.data.repository.PumpRepository
 import com.example.flownixmobile.ui.navigation.AppNavigation
 import com.example.flownixmobile.ui.theme.FlownixMobileTheme
 import com.example.flownixmobile.viewmodel.HomeViewModel
 import com.example.flownixmobile.viewmodel.LoginViewModel
+import com.example.flownixmobile.viewmodel.PumpsViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,11 +33,15 @@ class MainActivity : ComponentActivity() {
                     val homeViewModelFactory = HomeViewModel.Factory(
                         HomeRepository(apiService)
                     )
-                    loginViewModelFactory to homeViewModelFactory
+                    val pumpsViewModelFactory = PumpsViewModel.Factory(
+                        PumpRepository(apiService)
+                    )
+                    Triple(loginViewModelFactory, homeViewModelFactory, pumpsViewModelFactory)
                 }
                 AppNavigation(
                     loginViewModelFactory = dependencies.first,
-                    homeViewModelFactory = dependencies.second
+                    homeViewModelFactory = dependencies.second,
+                    pumpsViewModelFactory = dependencies.third
                 )
             }
         }
