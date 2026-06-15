@@ -10,8 +10,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.flownixmobile.data.local.TokenDataStore
 import com.example.flownixmobile.data.remote.NetworkModule
 import com.example.flownixmobile.data.repository.AuthRepository
+import com.example.flownixmobile.data.repository.HomeRepository
 import com.example.flownixmobile.ui.navigation.AppNavigation
 import com.example.flownixmobile.ui.theme.FlownixMobileTheme
+import com.example.flownixmobile.viewmodel.HomeViewModel
 import com.example.flownixmobile.viewmodel.LoginViewModel
 
 class MainActivity : ComponentActivity() {
@@ -20,13 +22,21 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             FlownixMobileTheme {
-                val loginViewModelFactory = remember {
+                val dependencies = remember {
                     val tokenDataStore = TokenDataStore(applicationContext)
                     val apiService = NetworkModule.createApiService(tokenDataStore)
-                    val authRepository = AuthRepository(apiService, tokenDataStore)
-                    LoginViewModel.Factory(authRepository)
+                    val loginViewModelFactory = LoginViewModel.Factory(
+                        AuthRepository(apiService, tokenDataStore)
+                    )
+                    val homeViewModelFactory = HomeViewModel.Factory(
+                        HomeRepository(apiService)
+                    )
+                    loginViewModelFactory to homeViewModelFactory
                 }
-                AppNavigation(loginViewModelFactory = loginViewModelFactory)
+                AppNavigation(
+                    loginViewModelFactory = dependencies.first,
+                    homeViewModelFactory = dependencies.second
+                )
             }
         }
     }

@@ -12,6 +12,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.flownixmobile.ui.screens.home.HomeScreen
 import com.example.flownixmobile.ui.screens.login.LoginScreen
 import com.example.flownixmobile.ui.screens.profile.ProfileScreen
+import com.example.flownixmobile.viewmodel.HomeViewModel
 import com.example.flownixmobile.viewmodel.LoginViewModel
 
 object Routes {
@@ -23,6 +24,7 @@ object Routes {
 @Composable
 fun AppNavigation(
     loginViewModelFactory: LoginViewModel.Factory,
+    homeViewModelFactory: HomeViewModel.Factory,
     navController: NavHostController = rememberNavController()
 ) {
     NavHost(
@@ -50,7 +52,11 @@ fun AppNavigation(
         }
 
         composable(Routes.Home) {
+            val homeViewModel: HomeViewModel = viewModel(factory = homeViewModelFactory)
+            val uiState by homeViewModel.uiState.collectAsState()
+
             HomeScreen(
+                uiState = uiState,
                 onProfileClick = { navController.navigate(Routes.Profile) }
             )
         }
